@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Character Reference Sheet Prompt Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .form-container {
+            padding: 40px;
+        }
+        
+        .form-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(116, 75, 162, 0.05);
+            border-radius: 15px;
+            border-left: 4px solid #764ba2;
+        }
+        
+        .section-title {
+            color: #764ba2;
+            font-size: 1.4em;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: inherit;
+            transition: border-color 0.3s ease;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+        }
+        
+        .generate-btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: block;
+            margin: 30px auto;
+        }
+        
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(79, 172, 254, 0.3);
+        }
+        
+        .output-section {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 15px;
+            color: white;
+            display: none;
+        }
+        
+        .output-title {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .character-prompt {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 20px;
+            border-radius: 10px;
+            line-height: 1.6;
+            font-size: 1.1em;
+            backdrop-filter: blur(10px);
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+        }
+        
+        .copy-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .copy-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+        
+        .tips {
+            background: rgba(255, 165, 0, 0.1);
+            border-left: 4px solid #ffa500;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+        
+        .tips h3 {
+            color: #ff8c00;
+            margin-bottom: 10px;
+        }
+        
+        .example-tags {
+            background: rgba(79, 172, 254, 0.1);
+            border: 1px solid rgba(79, 172, 254, 0.3);
+            border-radius: 5px;
+            padding: 8px;
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .style-presets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .preset-btn {
+            background: rgba(116, 75, 162, 0.1);
+            border: 1px solid #764ba2;
+            color: #764ba2;
+            padding: 5px 12px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s ease;
+        }
+        
+        .preset-btn:hover, .preset-btn.active {
+            background: #764ba2;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎨 AI Character Reference Sheet Generator</h1>
+            <p>Create detailed prompts for consistent character generation in AI image tools</p>
+        </div>
+        
+        <div class="form-container">
+            <div class="tips">
+                <h3>🤖 AI Image Generation Tips:</h3>
+                <p>Be specific and descriptive! AI tools work best with clear visual details. Include art style, pose variations, and consistent descriptors. This tool will create a comprehensive reference sheet prompt for tools like Midjourney, DALL-E, Stable Diffusion, etc.</p>
+            </div>
+            
+            <form id="characterForm">
+                <div class="form-section">
+                    <h2 class="section-title">📝 Basic Character Info</h2>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="name">Character Name:</label>
+                            <input type="text" id="name" name="name" placeholder="e.g., Luna Starweaver">
+                        </div>
+                        <div class="form-group">
+                            <label for="age">Age Appearance:</label>
+                            <select id="age" name="age">
+                                <option value="">Select age range...</option>
+                                <option value="child">Child (5-12)</option>
+                                <option value="teenager">Teenager (13-19)</option>
+                                <option value="young adult">Young Adult (20-30)</option>
+                                <option value="middle-aged">Middle-aged (30-50)</option>
+                                <option value="elderly">Elderly (50+)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="gender">Gender:</label>
+                            <select id="gender" name="gender">
+                                <option value="">Select...</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="non-binary">Non-binary</option>
+                                <option value="androgynous">Androgynous</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="species">Species/Race:</label>
+                            <input type="text" id="species" name="species" placeholder="e.g., Human, Elf, Robot, Alien">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-section">
+                    <h2 class="section-title">👤 Physical Features</h2>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="bodyType">Body Type:</label>
+                            <input type="text" id="bodyType" name="bodyType" placeholder="e.g., tall and slender, muscular, petite">
+                        </div>
+                        <div class="form-group">
+                            <label for="skinTone">Skin Tone:</label>
+                            <input type="text" id="skinTone" name="skinTone" placeholder="e.g., pale, olive, dark brown, blue-tinted">
+                        </div>
+                        <div class="form-group">
+                            <label for="hairColor">Hair Color & Style:</label>
+                            <input type="text" id="hairColor" name="hairColor" placeholder="e.g., silver hair in a long braid">
+                        </div>
+                        <div class="form-group">
+                            <label for="eyeColor">Eye Color & Shape:</label>
+                            <input type="text" id="eyeColor" name="eyeColor" placeholder="e.g., bright green almond-shaped eyes">
+                        </div>
+                        <div class="form-group">
+                            <label for="facialFeatures">Distinctive Facial Features:</label>
+                            <input type="text" id="facialFeatures" name="facialFeatures" placeholder="e.g., sharp cheekbones, freckles, scar over left eye">
+                        </div>
+                        <div class="form-group">
+                            <label for="markings">Special Markings/Features:</label>
+                            <input type="text" id="markings" name="markings" placeholder="e.g., tattoos, piercings, wings, horns">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-section">
+                    <h2 class="section-title">👗 Clothing & Accessories</h2>
+                    <div class="form-group">
+                        <label for="mainOutfit">Primary Outfit Description:</label>
+                        <textarea id="mainOutfit" name="mainOutfit" rows="3" placeholder="e.g., flowing dark blue robes with silver embroidery, leather boots, ornate belt"></textarea>
+                        <div class="example-tags">Examples: medieval armor, modern casual wear, futuristic bodysuit, steampunk goggles</div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="accessories">Key Accessories:</label>
+                            <input type="text" id="accessories" name="accessories" placeholder="e.g., crystal pendant, leather gloves, staff">
+                        </div>
+                        <div class="form-group">
+                            <label for="colors">Color Palette:</label>
+                            <input type="text" id="colors" name="colors" placeholder="e.g., deep blues, silver accents, black trim">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-section">
+                    <h2 class="section-title">🎭 Style & Presentation</h2>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="artStyle">Art Style:</label>
+                            <select id="artStyle" name="artStyle">
+                                <option value="">Select style...</option>
+                                <option value="realistic">Photorealistic</option>
+                                <option value="anime">Anime/Manga</option>
+                                <option value="cartoon">Cartoon/Stylized</option>
+                                <option value="concept art">Concept Art</option>
+                                <option value="digital painting">Digital Painting</option>
+                                <option value="oil painting">Oil Painting</option>
+                                <option value="watercolor">Watercolor</option>
+                                <option value="sketch">Pencil Sketch</option>
+                                <option value="3D render">3D Render</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="mood">Character Mood/Expression:</label>
+                            <input type="text" id="mood" name="mood" placeholder="e.g., confident smirk, mysterious smile, serious expression">
+                        </div>
+                        <div class="form-group">
+                            <label for="pose">Default Pose:</label>
+                            <input type="text" id="pose" name="pose" placeholder="e.g., standing confidently, arms crossed, action pose">
+                        </div>
+                        <div class="form-group">
+                            <label for="lighting">Preferred Lighting:</label>
+                            <input type="text" id="lighting" name="lighting" placeholder="e.g., soft rim lighting, dramatic shadows, golden hour">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-section">
+                    <h2 class="section-title">🌍 Setting & Context</h2>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="background">Background Setting:</label>
+                            <input type="text" id="background" name="background" placeholder="e.g., mystical forest, cyberpunk city, medieval castle">
+                        </div>
+                        <div class="form-group">
+                            <label for="genre">Genre/Theme:</label>
+                            <input type="text" id="genre" name="genre" placeholder="e.g., fantasy, sci-fi, modern, steampunk">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-section">
+                    <h2 class="section-title">⚙️ Technical Parameters</h2>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="quality">Quality Keywords:</label>
+                            <input type="text" id="quality" name="quality" placeholder="e.g., highly detailed, 4K, masterpiece" value="highly detailed, high quality, sharp focus">
+                        </div>
+                        <div class="form-group">
+                            <label for="camera">Camera/View:</label>
+                            <select id="camera" name="camera">
+                                <option value="full body">Full Body</option>
+                                <option value="portrait">Portrait/Headshot</option>
+                                <option value="three-quarter view">Three-Quarter View</option>
+                                <option value="profile view">Profile View</option>
+                                <option value="character turnaround">Character Turnaround</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <button type="button" class="generate-btn" onclick="generatePrompt()">
+                    🚀 Generate Reference Sheet Prompt
+                </button>
+            </form>
+            
+            <div id="output" class="output-section">
+                <h3 class="output-title">📋 Character Reference Sheet Prompt</h3>
+                <div id="characterPrompt" class="character-prompt"></div>
+                <button class="copy-btn" onclick="copyPrompt()">📋 Copy Prompt</button>
+                <div style="margin-top: 15px; font-size: 0.9em; opacity: 0.8;">
+                    💡 Tip: Use this prompt in your AI image generator to create a comprehensive character reference sheet with multiple views and poses.
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function generatePrompt() {
+            const form = document.getElementById('characterForm');
+            const formData = new FormData(form);
+            const data = {};
+            
+            for (let [key, value] of formData.entries()) {
+                data[key] = value.trim();
+            }
+            
+            // Check if basic info is filled
+            if (!data.name && !data.species) {
+                alert('Please provide at least a character name or species to generate a prompt!');
+                return;
+            }
+            
+            let prompt = '';
+            
+            // Main character description
+            let mainDesc = [];
+            
+            if (data.name) mainDesc.push(`character named ${data.name}`);
+            if (data.species) mainDesc.push(data.species);
+            if (data.age) mainDesc.push(data.age);
+            if (data.gender) mainDesc.push(data.gender);
+            
+            prompt += mainDesc.join(', ');
+            
+            // Physical features
+            let physicalFeatures = [];
+            if (data.bodyType) physicalFeatures.push(data.bodyType);
+            if (data.skinTone) physicalFeatures.push(data.skinTone + ' skin');
+            if (data.hairColor) physicalFeatures.push(data.hairColor);
+            if (data.eyeColor) physicalFeatures.push(data.eyeColor);
+            if (data.facialFeatures) physicalFeatures.push(data.facialFeatures);
+            if (data.markings) physicalFeatures.push(data.markings);
+            
+            if (physicalFeatures.length > 0) {
+                prompt += ', ' + physicalFeatures.join(', ');
+            }
+            
+            // Clothing and accessories
+            if (data.mainOutfit) {
+                prompt += ', wearing ' + data.mainOutfit;
+            }
+            
+            if (data.accessories) {
+                prompt += ', ' + data.accessories;
+            }
+            
+            if (data.colors) {
+                prompt += ', color palette: ' + data.colors;
+            }
+            
+            // Mood and pose
+            if (data.mood) {
+                prompt += ', ' + data.mood;
+            }
+            
+            if (data.pose) {
+                prompt += ', ' + data.pose;
+            }
+            
+            // Setting
+            if (data.background) {
+                prompt += ', background: ' + data.background;
+            }
+            
+            if (data.genre) {
+                prompt += ', ' + data.genre + ' theme';
+            }
+            
+            // Art style and technical
+            if (data.artStyle) {
+                prompt += ', ' + data.artStyle + ' style';
+            }
+            
+            if (data.lighting) {
+                prompt += ', ' + data.lighting;
+            }
+            
+            if (data.camera) {
+                prompt += ', ' + data.camera;
+            }
+            
+            if (data.quality) {
+                prompt += ', ' + data.quality;
+            }
+            
+            // Add reference sheet specific instructions
+            prompt += '\n\nCHARACTER REFERENCE SHEET: Show this character in multiple poses and angles - front view, side view, back view, close-up portrait. Include details of outfit, accessories, and key features. Consistent character design across all views. Clean white background for reference purposes.';
+            
+            // Add negative prompts suggestion
+            prompt += '\n\n[NEGATIVE PROMPTS SUGGESTION: blurry, low quality, inconsistent character design, multiple characters, cluttered background]';
+            
+            // Display the prompt
+            document.getElementById('characterPrompt').textContent = prompt;
+            document.getElementById('output').style.display = 'block';
+            
+            // Scroll to output
+            document.getElementById('output').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function copyPrompt() {
+            const prompt = document.getElementById('characterPrompt').textContent;
+            navigator.clipboard.writeText(prompt).then(function() {
+                const btn = document.querySelector('.copy-btn');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '✅ Copied!';
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                }, 2000);
+            }).catch(function(err) {
+                alert('Failed to copy text. Please select and copy manually.');
+            });
+        }
+        
+        // Add visual feedback for filled inputs
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputs = document.querySelectorAll('input, select, textarea');
+            inputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    if (this.value.trim()) {
+                        this.style.borderColor = '#4facfe';
+                        this.style.backgroundColor = 'rgba(79, 172, 254, 0.05)';
+                    } else {
+                        this.style.borderColor = '#ddd';
+                        this.style.backgroundColor = 'white';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
